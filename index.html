@@ -3,359 +3,520 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fortune Earners - Free Tasks Master</title>
+    <title>Flow Earn</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        .bg-brandDark { background-color: #0b0f19; }
-        .border-brandPink { border-color: #ec4899; }
-        .text-brandPink { color: #ec4899; }
+        body {
+            background-color: #0b1329;
+            color: #f8fafc;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+        .brand-yellow { color: #facc15; }
+        .bg-brand-yellow { background-color: #facc15; }
+        .brand-pink { color: #ec4899; }
+        .bg-brand-pink { background-color: #ec4899; }
     </style>
 </head>
-<body class="bg-brandDark text-slate-100 font-sans min-h-screen pb-24">
+<body class="min-h-screen flex flex-col pb-20">
 
-    <header class="border-b border-slate-800 p-4 flex justify-between items-center bg-slate-900/50 sticky top-0 z-40 backdrop-blur">
-        <h1 class="text-xl font-extrabold tracking-wider text-brandPink">FORTUNE EARNERS <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full ml-1">FREE</span></h1>
-        <div id="userDisplayId" class="text-xs text-slate-400 font-mono">Loading...</div>
+    <header class="bg-slate-900 border-b border-slate-800 px-4 py-3 flex items-center justify-between sticky top-0 z-40">
+        <div class="flex items-center gap-3">
+            <button onclick="toggleSidebar()" class="text-xl text-slate-300 hover:text-white focus:outline-none">
+                <i class="fas fa-bars"></i>
+            </button>
+            <h1 class="text-lg font-bold tracking-wide text-amber-400">FREE TASK APP</h1>
+        </div>
+        <div class="bg-slate-800 border border-pink-500/30 px-3 py-1 rounded-full text-xs font-semibold text-pink-400">
+            Plan: FREE
+        </div>
     </header>
 
-    <main class="p-4 max-w-md mx-auto space-y-6">
-
-        <section id="view-dashboard" class="view-section space-y-4">
-            
-            <div class="grid grid-cols-2 gap-4">
-                <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl shadow-lg space-y-2">
-                    <div class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Task Earnings</div>
-                    <div class="text-2xl font-bold text-white">₦<span id="taskBalance">0.00</span></div>
-                    <div class="text-[10px] text-slate-500">Min: ₦2,000 (Tue & Fri)</div>
-                    <button onclick="openWithdrawModal('tasks')" class="w-full bg-slate-800 hover:bg-slate-700 text-xs font-bold py-2 rounded-lg transition border border-slate-700 hover:border-brandPink">
-                        Withdraw
-                    </button>
-                </div>
-
-                <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl shadow-lg space-y-2">
-                    <div class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Referral Bonuses</div>
-                    <div class="text-2xl font-bold text-brandPink">₦<span id="refBalance">0.00</span></div>
-                    <div class="text-[10px] text-slate-500">Min: ₦800 (Sunday)</div>
-                    <button onclick="openWithdrawModal('referral')" class="w-full bg-brandPink text-white text-xs font-bold py-2 rounded-lg transition hover:opacity-90 shadow-md">
-                        Withdraw
-                    </button>
-                </div>
-            </div>
-
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
-                <h3 class="text-sm font-bold text-slate-200">📢 Platform Notice</h3>
-                <p class="text-xs text-slate-400 leading-relaxed">
-                    Welcome to Fortune Earners! Complete free tasks daily to build up your wallet. 
-                    Withdrawals incur a flat 5% platform processing fee.
-                </p>
-            </div>
-        </section>
-
-
-        <section id="view-tasks" class="view-section hidden space-y-4">
-            <h2 class="text-lg font-bold text-slate-200">Available Tasks</h2>
-            
-            <div id="taskListContainer" class="space-y-3">
-                <p class="text-xs text-slate-500 italic">Loading daily tasks...</p>
-            </div>
-        </section>
-
-
-        <section id="view-admin" class="view-section hidden space-y-5 bg-slate-950 p-4 rounded-2xl border border-red-500/30">
-            <div class="border-b border-slate-800 pb-2">
-                <h2 class="text-md font-bold text-red-500 uppercase tracking-wider">🛠️ Global Control Panel</h2>
-                <p class="text-[10px] text-slate-400">Direct workspace management dashboard</p>
-            </div>
-
-            <div class="space-y-3">
-                <h3 class="text-xs font-bold uppercase text-slate-400 flex items-center gap-1">💸 Pending Payout Queue (<span id="queueCount">0</span>)</h3>
-                <div id="adminQueueContainer" class="space-y-3 max-h-64 overflow-y-auto pr-1">
-                    <p class="text-xs text-slate-600 italic p-3 bg-slate-900 rounded-xl text-center border border-slate-900">No pending cash out requests currently filed.</p>
-                </div>
-            </div>
-            
-            <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 space-y-3">
-                <h3 class="text-xs font-bold uppercase text-slate-400">Create Global Task</h3>
-                <input type="text" id="adminTaskTitle" placeholder="Task Title Name" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-xs text-white focus:outline-none">
-                <input type="number" id="adminTaskReward" placeholder="Reward Value (₦25 to ₦100)" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-xs text-white focus:outline-none">
-                <input type="text" id="adminTaskLink" placeholder="Target Task URL" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-xs text-white focus:outline-none">
-                <button onclick="createNewAdminTask()" class="w-full bg-red-600 text-white font-bold text-xs py-2 rounded hover:bg-red-500 transition">
-                    Publish Task Globally
+    <div id="sidebar" class="fixed inset-y-0 left-0 w-64 bg-slate-950 z-50 transform -translate-x-full transition-transform duration-300 ease-in-out border-r border-slate-800 flex flex-col justify-between">
+        <div class="p-5">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-6">
+                <span class="text-amber-400 font-bold tracking-wider">NAVIGATION</span>
+                <button onclick="toggleSidebar()" class="text-rose-500 hover:text-rose-400 text-xl">
+                    <i class="fas fa-times"></i>
                 </button>
             </div>
-        </section>
-
-    </main>
-
-
-    <div id="withdrawModal" class="fixed inset-0 bg-black/80 z-50 flex justify-center items-center hidden p-4">
-        <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl w-full max-w-sm space-y-4">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-2">
-                <h3 class="text-md font-bold text-slate-200">Request Payout</h3>
-                <button onclick="closeWithdrawModal()" class="text-slate-400 hover:text-white text-xl">&times;</button>
-            </div>
-
-            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs space-y-1.5 font-mono text-slate-400">
-                <div class="flex justify-between"><span>Wallet Gross Balance:</span><span id="wdModalBalance" class="text-white">₦0.00</span></div>
-                <div class="flex justify-between"><span>Processing Fee (5%):</span><span id="wdModalFee" class="text-red-400">- ₦0.00</span></div>
-                <hr class="border-slate-800 my-1">
-                <div class="flex justify-between text-sm font-bold"><span>Take-home Cash:</span><span id="wdModalNet" class="text-emerald-400">₦0.00</span></div>
-            </div>
-
-            <form onsubmit="event.preventDefault(); submitWithdrawalRequest();" class="space-y-3">
-                <input type="text" id="wdBankName" required placeholder="Bank Name (e.g. OPay, GTBank)" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-brandPink">
-                <input type="text" id="wdAccountNum" required placeholder="Account Number (10 digits)" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-brandPink">
-                <input type="text" id="wdAccountName" required placeholder="Account Holder Full Name" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-brandPink">
-                
-                <button type="submit" class="w-full bg-brandPink text-white font-bold text-xs py-3 rounded-xl hover:opacity-90 transition shadow-lg">
-                    Confirm Manual Withdrawal Request
+            <nav class="space-y-4">
+                <button onclick="switchTab('dashboard')" class="w-full flex items-center gap-3 text-slate-300 hover:text-white text-left py-2 font-medium">
+                    <i class="fas fa-home text-blue-500 w-5"></i> Dashboard (Home)
                 </button>
-            </form>
+                <button onclick="switchTab('tasks')" class="w-full flex items-center gap-3 text-slate-300 hover:text-white text-left py-2 font-medium">
+                    <i class="fas fa-list-check text-amber-500 w-5"></i> Perform Tasks
+                </button>
+                <button onclick="switchTab('place-ads')" class="w-full flex items-center gap-3 text-slate-300 hover:text-white text-left py-2 font-medium">
+                    <i class="fas fa-bullhorn text-pink-500 w-5"></i> Place Ads
+                </button>
+                <button onclick="switchTab('referrals')" class="w-full flex items-center gap-3 text-slate-300 hover:text-white text-left py-2 font-medium">
+                    <i class="fas fa-users text-indigo-500 w-5"></i> Referrals
+                </button>
+                <button onclick="switchTab('about')" class="w-full flex items-center gap-3 text-slate-300 hover:text-white text-left py-2 font-medium">
+                    <i class="fas fa-info-circle text-sky-500 w-5"></i> About Us
+                </button>
+                <button onclick="switchTab('support')" class="w-full flex items-center gap-3 text-slate-300 hover:text-white text-left py-2 font-medium">
+                    <i class="fas fa-headset text-rose-500 w-5"></i> Contact Support
+                </button>
+            </nav>
+        </div>
+        <div class="p-4 border-t border-slate-900">
+            <button onclick="handleLogout()" class="w-full bg-rose-600 text-white font-bold py-3 px-4 rounded-xl hover:bg-rose-500 transition flex items-center justify-center gap-2">
+                <i class="fas fa-sign-out-alt"></i> Log Out
+            </button>
         </div>
     </div>
+    <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/60 z-40 hidden"></div>
 
+    <main class="flex-1 p-4 max-w-4xl mx-auto w-full">
 
-    <nav class="fixed bottom-0 left-0 right-0 border-t border-slate-800 bg-slate-900/90 backdrop-blur flex justify-around p-3 z-40">
-        <button onclick="switchView('view-dashboard')" class="text-xs text-slate-400 hover:text-brandPink font-medium flex flex-col items-center gap-1">
-            <span>🏠</span> Dashboard
-        </button>
-        <button onclick="switchView('view-tasks')" class="text-xs text-slate-400 hover:text-brandPink font-medium flex flex-col items-center gap-1">
-            <span>⚡</span> Tasks
-        </button>
-        <button id="adminNavButton" onclick="switchView('view-admin')" class="text-xs text-slate-700 hover:text-red-500 font-medium flex flex-col items-center gap-1">
-            <span>⚙️</span> Admin Panel
-        </button>
-    </nav>
+        <section id="view-dashboard" class="space-y-6">
+            <div class="bg-gradient-to-br from-slate-900 to-slate-800 border border-slate-800 p-6 rounded-2xl shadow-xl flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold text-white">Welcome Back, <span id="dash-username" class="text-amber-400">Chief</span>!</h2>
+                    <p class="text-xs text-slate-400 mt-1">Status Level: <span class="text-emerald-400 font-semibold">Standard Active User</span></p>
+                </div>
+                <div class="text-right">
+                    <p class="text-xs text-slate-400">Current Tier Status</p>
+                    <span class="text-xs font-bold bg-pink-500/20 text-pink-400 border border-pink-500/30 px-3 py-1 rounded-full mt-1 inline-block">FREE</span>
+                </div>
+            </div>
 
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl space-y-2 relative overflow-hidden">
+                    <div class="absolute right-3 top-3 text-slate-800 text-3xl"><i class="fas fa-wallet"></i></div>
+                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Task Balance</p>
+                    <p class="text-2xl font-black text-white">₦<span id="dash-task-balance">0.00</span></p>
+                </div>
+                <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl space-y-2 relative overflow-hidden">
+                    <div class="absolute right-3 top-3 text-slate-800 text-3xl"><i class="fas fa-users-rectangle"></i></div>
+                    <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Affiliate Balance</p>
+                    <p class="text-2xl font-black text-white">₦<span id="dash-aff-balance">0.00</span></p>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl space-y-3">
+                <p class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Your Referral Node Link (By User Unique Identifier)</p>
+                <div class="flex gap-2">
+                    <input type="text" id="referralLinkInput" readonly class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300 flex-1 outline-none" value="Loading your network ID...">
+                    <button onclick="copyReferralLink()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-4 py-2 rounded-xl text-xs transition whitespace-nowrap">
+                        <i class="fas fa-copy"></i> Copy
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-tasks" class="hidden space-y-6">
+            <h2 class="text-xl font-bold text-white"><i class="fas fa-list-check text-amber-400 mr-2"></i>Perform Daily Tasks</h2>
+            <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl text-center space-y-3">
+                <p class="text-sm text-slate-300">Complete tasks verified by the server architecture layer to update your balance status configuration nodes.</p>
+                <button onclick="simulateTaskCompletion()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 px-6 rounded-xl transition shadow-lg w-full">
+                    <i class="fas fa-bolt mr-2"></i>Execute Daily Assigned Task
+                </button>
+            </div>
+        </section>
+
+        <section id="view-place-ads" class="hidden space-y-6">
+            <h2 class="text-xl font-bold text-white"><i class="fas fa-bullhorn text-pink-500 mr-2"></i>Place Custom Ads</h2>
+            <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl space-y-4">
+                <p class="text-sm text-slate-400">Submit your customized external business link configurations to direct premium organic metrics from our native task networks.</p>
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Campaign Header Title</label>
+                        <input type="text" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-pink-500" placeholder="e.g. Subscribe to my channel">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Target Platform Landing Link</label>
+                        <input type="url" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-pink-500" placeholder="https://...">
+                    </div>
+                    <button onclick="alert('Campaign request submitted for admin structural node verification evaluation.')" class="w-full bg-pink-600 hover:bg-pink-500 text-white font-bold py-3 rounded-xl transition">
+                        Deploy Campaign Request
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-referrals" class="hidden space-y-6">
+            <h2 class="text-xl font-bold text-white"><i class="fas fa-users text-indigo-500 mr-2"></i>Affiliate Network Tree</h2>
+            <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl text-center space-y-2">
+                <p class="text-xs text-slate-400 uppercase font-bold">Total Referral Node Network Bonus Balance</p>
+                <p class="text-3xl font-black text-indigo-400">₦<span id="ref-view-balance">0.00</span></p>
+                <p class="text-xs text-slate-500 pt-2">Invite new profiles to sign up utilizing your specific tracking key link parameters to collect system incentives.</p>
+            </div>
+        </section>
+
+        <section id="view-withdraw" class="hidden space-y-6">
+            <h2 class="text-xl font-bold text-white"><i class="fas fa-money-bill-transfer text-emerald-500 mr-2"></i>Settlement Cashouts</h2>
+            <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl space-y-4">
+                <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl text-xs space-y-2 text-slate-400">
+                    <p class="font-bold text-amber-400"><i class="fas fa-clock mr-1"></i> Official System Processing Gateway Windows:</p>
+                    <p>• <b>Task Balance Cashout:</b> Tuesdays & Fridays (05:00 PM - 06:00 PM). <span class="text-white">Min: ₦2,000</span></p>
+                    <p>• <b>Referral Balance Cashout:</b> Sundays Only (05:00 PM - 06:00 PM). <span class="text-white">Min: ₦800</span></p>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Select Balance Target Node</label>
+                        <select id="wd-balance-type" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white outline-none">
+                            <option value="task">Task Earnings Balance (Min ₦2,000)</option>
+                            <option value="referral">Referral/Affiliate Balance (Min ₦800)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Withdrawal Cashout Value (Amount)</label>
+                        <input type="number" id="wd-amount" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm text-white outline-none focus:border-emerald-500" placeholder="₦ Enter numeric amount">
+                    </div>
+                    <button onclick="processWithdrawalRequest()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl transition shadow-lg">
+                        Dispatch Manual Settlement Request
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section id="view-profile" class="hidden space-y-6">
+            <h2 class="text-xl font-bold text-white"><i class="fas fa-user-gear mr-2"></i>My Profile Layer Configuration</h2>
+
+            <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl space-y-3">
+                <h3 class="text-sm font-bold text-amber-400 uppercase tracking-wider border-b border-slate-800 pb-2">User details</h3>
+                <div class="grid grid-cols-1 gap-2 text-sm pt-1">
+                    <p class="text-slate-400">Account Username Name: <span id="prof-username" class="text-white font-semibold">...</span></p>
+                    <p class="text-slate-400">Primary Core System Email: <span id="prof-email" class="text-white font-semibold">...</span></p>
+                    <p class="text-slate-400">System Dynamic Tier Profile Plan: <span class="text-pink-400 font-bold">FREE</span></p>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl space-y-3">
+                <h3 class="text-sm font-bold text-amber-400 uppercase tracking-wider border-b border-slate-800 pb-2">Update Bank Account</h3>
+                <div class="space-y-3 pt-1">
+                    <input type="text" id="wdBankName" placeholder="Financial Institution Structure (Bank Name)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white outline-none">
+                    <input type="text" id="wdAccNo" placeholder="Settlement Target Ledger Account Number" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white outline-none">
+                    <input type="text" id="wdAccName" placeholder="Verified Beneficiary Account Holder Name" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white outline-none">
+                    <button onclick="updateBankDetails()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold py-2 px-4 rounded-lg border border-slate-700 transition">
+                        Lock Dynamic Settlement Node Parameters
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl space-y-3">
+                <h3 class="text-sm font-bold text-pink-400 uppercase tracking-wider border-b border-slate-800 pb-2">Change Password</h3>
+                <p class="text-xs text-slate-400 italic">Keep your account node protected by changing system credentials parameters internally.</p>
+                <div class="space-y-3 pt-1">
+                    <input type="password" id="currentPassword" placeholder="CURRENT PASSWORD STRUCT" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white outline-none">
+                    <input type="password" id="newPassword" placeholder="NEW COMPLEXITY PASSWORD PARAMETER" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white outline-none">
+                    <input type="password" id="confirmNewPassword" placeholder="CONFIRM NEW PASSWORD INPUT" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white outline-none">
+                    <button onclick="handlePasswordUpdate()" class="w-full bg-pink-600 hover:bg-pink-500 text-white text-xs font-bold py-3 rounded-xl transition uppercase tracking-wide">
+                        Save New Password
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl space-y-3">
+                <h3 class="text-sm font-bold text-amber-500 uppercase tracking-wider border-b border-slate-800 pb-2">Reset Password</h3>
+                <p class="text-xs text-slate-400">Lose access parameters? Send a structural reset ledger configuration signal link straight to your registered email profile.</p>
+                <button onclick="handleForgotPasswordReset()" class="bg-amber-500/10 text-amber-400 border border-amber-500/30 hover:bg-amber-500/20 text-xs font-bold py-2.5 px-4 rounded-lg transition">
+                    Send Remote Reset Parameters Signal Email
+                </button>
+            </div>
+        </section>
+
+        <section id="view-about" class="hidden space-y-4">
+            <h2 class="text-xl font-bold text-white">About Free Task App</h2>
+            <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl text-sm text-slate-300 leading-relaxed">
+                Free Task App provides automated organic target generation parameters. Our decentralized tasks processing mechanics yield clear distribution algorithms for active user profiles.
+            </div>
+        </section>
+
+        <section id="view-support" class="hidden space-y-4">
+            <h2 class="text-xl font-bold text-white">Contact System Support</h2>
+            <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl text-center space-y-3">
+                <p class="text-sm text-slate-400">Require platform structural alignment modifications or manual payment clearing syncs?</p>
+                <a href="https://t.me/TgEarnVault" target="_blank" class="inline-flex items-center gap-2 bg-sky-600 text-white font-bold px-5 py-3 rounded-xl hover:bg-sky-500 transition">
+                    <i class="fab fa-telegram"></i> Connect via Telegram Support
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="fixed bottom-0 inset-x-0 bg-slate-950 border-t border-slate-800 h-16 flex items-center justify-around px-2 z-40">
+        <button onclick="switchTab('dashboard')" id="btn-tab-dashboard" class="flex flex-col items-center text-amber-400 transition-colors">
+            <i class="fas fa-home text-lg"></i>
+            <span class="text-[10px] mt-1 font-semibold">Dashboard</span>
+        </button>
+        <button onclick="switchTab('tasks')" id="btn-tab-tasks" class="flex flex-col items-center text-slate-400 hover:text-white transition-colors">
+            <i class="fas fa-list-check text-lg"></i>
+            <span class="text-[10px] mt-1 font-semibold">Tasks</span>
+        </button>
+        <button onclick="switchTab('withdraw')" id="btn-tab-withdraw" class="flex flex-col items-center text-slate-400 hover:text-white transition-colors">
+            <i class="fas fa-money-bill-transfer text-lg"></i>
+            <span class="text-[10px] mt-1 font-semibold">Withdraw 🚀</span>
+        </button>
+        <button onclick="switchTab('profile')" id="btn-tab-profile" class="flex flex-col items-center text-slate-400 hover:text-white transition-colors">
+            <i class="fas fa-user-gear text-lg"></i>
+            <span class="text-[10px] mt-1 font-semibold">Profile</span>
+        </button>
+    </footer>
 
     <script type="module">
-        let activeWalletType = ''; 
-        let localTaskBalance = 3200; // Mock data for testing interface views
-        let localRefBalance = 1500;  
-        let currentUserId = "FE-7392"; // Mock authenticated session string
+        // Import Firebase core setup modules
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { 
+            getAuth, 
+            createUserWithEmailAndPassword, 
+            signInWithEmailAndPassword, 
+            signOut, 
+            onAuthStateChanged,
+            updatePassword,
+            reauthenticateWithCredential,
+            EmailAuthProvider,
+            sendPasswordResetEmail
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { 
+            getDatabase, 
+            ref, 
+            set, 
+            get, 
+            child, 
+            update, 
+            push 
+        } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
-        // CHANGE THIS LATER: Hardcode your real production database identifier string here
-        const MASTER_ADMIN_UID = "FE-7392"; 
-
-        // Live program memory states representing database structures
-        let globalTasks = [
-            { id: 1, title: "Subscribe to YouTube Channel", reward: 40, url: "https://youtube.com" },
-            { id: 2, title: "Join Telegram Chat Room", reward: 50, url: "https://t.me" }
-        ];
-
-        let withdrawalQueue = [
-            { id: 101, user: "FE-8291", type: "tasks", gross: 2500, fee: 125, net: 2375, bank: "OPay", accNum: "8102938471", name: "John Sunday" }
-        ];
-
-        // REFRESH BALANCES INTERFACE DISPLAY
-        function updateUIBalances() {
-            document.getElementById('taskBalance').innerText = localTaskBalance.toFixed(2);
-            document.getElementById('refBalance').innerText = localRefBalance.toFixed(2);
-            document.getElementById('userDisplayId').innerText = `ID: ${currentUserId}`;
-        }
-        updateUIBalances();
-
-        // RENDER TASKS COMPONENT WRAPPER
-        window.renderTasks = function() {
-            const container = document.getElementById('taskListContainer');
-            container.innerHTML = '';
-            
-            globalTasks.forEach(task => {
-                const card = document.createElement('div');
-                card.className = "bg-slate-900 border border-slate-800 p-4 rounded-xl flex justify-between items-center shadow-sm";
-                card.innerHTML = `
-                    <div>
-                        <h4 class="text-xs font-bold text-white">${task.title}</h4>
-                        <p class="text-[10px] text-emerald-400 font-semibold font-mono">+ ₦${task.reward.toFixed(2)}</p>
-                    </div>
-                    <a href="${task.url}" target="_blank" onclick="claimTaskReward(${task.id}, ${task.reward})" class="bg-brandPink/10 text-brandPink text-[10px] font-bold py-1.5 px-3 rounded-lg border border-brandPink/20 hover:bg-brandPink hover:text-white transition">
-                        Perform
-                    </a>
-                `;
-                container.appendChild(card);
-            });
-        };
-        renderTasks();
-
-        // RENDER ADMINISTRATIVE WITHDRAWAL TRANSACTION LEDGER
-        window.renderAdminQueue = function() {
-            const container = document.getElementById('adminQueueContainer');
-            document.getElementById('queueCount').innerText = withdrawalQueue.length;
-            
-            if (withdrawalQueue.length === 0) {
-                container.innerHTML = `<p class="text-xs text-slate-600 italic p-3 bg-slate-900 rounded-xl text-center border border-slate-900">No pending cash out requests currently filed.</p>`;
-                return;
-            }
-            
-            container.innerHTML = '';
-            withdrawalQueue.forEach(req => {
-                const item = document.createElement('div');
-                item.className = "bg-slate-900 border border-red-500/20 p-3 rounded-xl text-xs space-y-2 relative";
-                item.innerHTML = `
-                    <div class="flex justify-between font-mono text-[10px] text-slate-400">
-                        <span>User: ${req.user} (${req.type.toUpperCase()})</span>
-                        <span class="text-red-400 font-bold">UNPAID</span>
-                    </div>
-                    <div class="bg-slate-950 p-2 rounded border border-slate-800 space-y-1 font-sans">
-                        <div><span class="text-slate-500">Bank:</span> <span class="text-white font-semibold">${req.bank}</span></div>
-                        <div><span class="text-slate-500">Number:</span> <span class="text-brandPink font-mono tracking-wider font-bold">${req.accNum}</span></div>
-                        <div><span class="text-slate-500">Holder:</span> <span class="text-slate-300 font-medium">${req.name}</span></div>
-                    </div>
-                    <div class="flex justify-between items-center bg-slate-950 px-2 py-1.5 rounded text-[11px]">
-                        <span class="text-slate-400 font-mono">Net Payout:</span>
-                        <span class="text-emerald-400 font-mono font-bold text-sm">₦${req.net.toFixed(2)}</span>
-                    </div>
-                    <button onclick="processAdminManualPayConfirm(${req.id})" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold py-1.5 rounded-lg transition mt-1 flex justify-center items-center gap-1">
-                        ✔ Mark as Paid (Disbursed)
-                    </button>
-                `;
-                container.appendChild(item);
-            });
-        };
-        renderAdminQueue();
-
-        // ADMINISTRATIVE TRANSACTION RESOLUTION ACTION
-        window.processAdminManualPayConfirm = function(requestId) {
-            const targetIndex = withdrawalQueue.findIndex(r => r.id === requestId);
-            if (targetIndex === -1) return;
-            
-            const matchedRequest = withdrawalQueue[targetIndex];
-            const confirmDispatched = confirm(`Verification:\nHave you successfully transferred ₦${matchedRequest.net.toFixed(2)} via your banking app to ${matchedRequest.name} (${matchedRequest.bank})?`);
-            
-            if (confirmDispatched) {
-                withdrawalQueue.splice(targetIndex, 1);
-                renderAdminQueue();
-                alert("Queue Cleared! Transaction logged as resolved.");
-            }
-        };
-
-        // TRACK TASK INTERACTION AND CREDIT
-        window.claimTaskReward = function(id, value) {
-            localTaskBalance += value;
-            updateUIBalances();
-            alert(`Success! Task processed. ₦${value} added to Task Wallet.`);
-        };
-
-        // DYNAMIC GLOBAL TASK PUBLISHER
-        window.createNewAdminTask = function() {
-            const title = document.getElementById('adminTaskTitle').value.trim();
-            const reward = parseFloat(document.getElementById('adminTaskReward').value);
-            const link = document.getElementById('adminTaskLink').value.trim();
-
-            if (!title || !reward || !link) {
-                alert("Please fill out all task parameters correctly.");
-                return;
-            }
-            if (reward < 25 || reward > 100) {
-                alert("Task rewards must sit inside the ₦25 - ₦100 bounding box.");
-                return;
-            }
-
-            globalTasks.push({ id: Date.now(), title: title, reward: reward, url: link });
-            renderTasks();
-            
-            document.getElementById('adminTaskTitle').value = '';
-            document.getElementById('adminTaskReward').value = '';
-            document.getElementById('adminTaskLink').value = '';
-            alert("New task successfully introduced to the ecosystem globally.");
-        };
-
-        // NAVIGATION CONTROL SWITCHER WITH INTERCEPT SHIELD
-        window.switchView = function(viewId) {
-            if (viewId === 'view-admin') {
-                if (currentUserId !== MASTER_ADMIN_UID) {
-                    alert("Access Denied: Administrative security privileges required.");
-                    return; 
-                }
-            }
-            document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
-            document.getElementById(viewId).classList.remove('hidden');
-        };
-
-        // POPUP FLOW CONTROLLER WITH SERVER TIME CHECKS VALIDATION
-        window.openWithdrawModal = function(walletType) {
-            activeWalletType = walletType;
-            
-            const currentDay = new Date().getDay(); // 0 = Sun, 2 = Tue, 5 = Fri
-            const currentHour = new Date().getHours();
-            
-            // EVALUATE TIME WINDOW RESTRICTIONS
-            if (walletType === 'tasks') {
-                if (!((currentDay === 2 || currentDay === 5) && (currentHour >= 17 && currentHour < 18))) {
-                     alert("Locked: Task payouts can only be processed on Tuesdays and Fridays from 5:00 PM to 6:00 PM.");
-                     return;
-                }
-                if (localTaskBalance < 2000) {
-                    alert(`Threshold Error: Minimum Task balance is ₦2,000.00.`);
-                    return;
-                }
-            } 
-            else if (walletType === 'referral') {
-                if (!(currentDay === 0 && (currentHour >= 17 && currentHour < 18))) {
-                     alert("Locked: Referral payouts can only be processed on Sundays from 5:00 PM to 6:00 PM.");
-                     return;
-                }
-                if (localRefBalance < 800) {
-                    alert(`Threshold Error: Minimum Referral balance is ₦800.00.`);
-                    return;
-                }
-            }
-
-            const grossBalance = (walletType === 'tasks') ? localTaskBalance : localRefBalance;
-            const absoluteFee = grossBalance * 0.05; 
-            const netPayout = grossBalance - absoluteFee;
-
-            document.getElementById('wdModalBalance').innerText = `₦${grossBalance.toFixed(2)}`;
-            document.getElementById('wdModalFee').innerText = `- ₦${absoluteFee.toFixed(2)}`;
-            document.getElementById('wdModalNet').innerText = `₦${netPayout.toFixed(2)}`;
-
-            document.getElementById('withdrawModal').classList.remove('hidden');
-        };
-
-        window.closeWithdrawModal = function() {
-            document.getElementById('withdrawModal').classList.add('hidden');
-        };
-
-        // PROCESS AND ROUTE WITHDRAWAL APPLICATION INTO DISBURSEMENT STREAMS
-        window.submitWithdrawalRequest = function() {
-            const bName = document.getElementById('wdBankName').value.trim();
-            const bNum = document.getElementById('wdAccountNum').value.trim();
-            const bHolder = document.getElementById('wdAccountName').value.trim();
-
-            if (bNum.length !== 10 || isNaN(bNum)) {
-                alert("Invalid configuration: Nigerian Bank account numbers must match exactly 10 numerical digits.");
-                return;
-            }
-
-            const grossBalance = (activeWalletType === 'tasks') ? localTaskBalance : localRefBalance;
-            const absoluteFee = grossBalance * 0.05;
-            const netPayout = grossBalance - absoluteFee;
-
-            withdrawalQueue.push({
-                id: Date.now(),
-                user: currentUserId,
-                type: activeWalletType,
-                gross: grossBalance,
-                fee: absoluteFee,
-                net: netPayout,
-                bank: bName,
-                accNum: bNum,
-                name: bHolder
-            });
-
-            renderAdminQueue();
-
-            if (activeWalletType === 'tasks') {
-                localTaskBalance = 0;
-            } else {
-                localRefBalance = 0;
-            }
-            updateUIBalances();
-
-            alert(`Application Saved!\nYour request has been filed in the queue ledger layout.`);
-            closeWithdrawModal();
-        };
-    </script>
+        // Place your unique project application config details within this bracket sequence object
+        const firebaseConfig =  {
+apiKey: "YOUR_FIREBASE_API_KEY",
+authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+projectId: "YOUR_PROJECT_ID",
+storageBucket: "YOUR_PROJECT_ID.appspot.com",
+messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+appId: "YOUR_APP_ID"
+};
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const database = getDatabase(app);
+let currentUserId = null;
+let userDataCache = null;
+onAuthStateChanged(auth, (user) => {
+if (user) {
+currentUserId = user.uid;
+syncUserDataContext(user.uid);
+} else {
+currentUserId = null;
+userDataCache = null;
+console.log("No authenticated credentials session tracked.");
+}
+});
+function syncUserDataContext(uid) {
+const userRef = ref(database, 'users/' + uid);
+get(userRef).then((snapshot) => {
+if (snapshot.exists()) {
+const data = snapshot.val();
+userDataCache = data;
+document.getElementById('dash-username').innerText = data.username || "User";
+document.getElementById('dash-task-balance').innerText = parseFloat(data.taskBalance || 0).toFixed(2);
+document.getElementById('dash-aff-balance').innerText = parseFloat(data.affiliateBalance || 0).toFixed(2);
+document.getElementById('ref-view-balance').innerText = parseFloat(data.affiliateBalance || 0).toFixed(2);
+document.getElementById('prof-username').innerText = data.username || "None Provided";
+document.getElementById('prof-email').innerText = data.email || "None Provided";
+if(data.bankProfile) {
+document.getElementById('wdBankName').value = data.bankProfile.bankName || "";
+document.getElementById('wdAccNo').value = data.bankProfile.accountNumber || "";
+document.getElementById('wdAccName').value = data.bankProfile.accountName || "";
+}
+const hostUrl = window.location.origin + window.location.pathname;
+document.getElementById('referralLinkInput').value = ${hostUrl}?ref=${uid};
+}
+}).catch((err) => console.error("Database connection fault:", err));
+}
+window.handleSignUp = function(email, password, cleanUsername, referrerUid) {
+createUserWithEmailAndPassword(auth, email, password)
+.then((userCredential) => {
+const user = userCredential.user;
+const userProfilePromise = set(ref(database, 'users/' + user.uid), {
+username: cleanUsername,
+email: email,
+referrer: referrerUid || "none",
+plan: "FREE",
+taskBalance: 0,
+affiliateBalance: 0
+});
+const claimUsernamePromise = set(ref(database, 'usernames/' + cleanUsername), user.uid);
+Promise.all([userProfilePromise, claimUsernamePromise]).then(() => {
+alert("Profile registration complete node deployed successfully!");
+if(referrerUid && referrerUid !== "none") {
+const refBalanceRef = ref(database, users/${referrerUid}/affiliateBalance);
+get(refBalanceRef).then((snap) => {
+let currentBal = snap.exists() ? Number(snap.val()) : 0;
+set(refBalanceRef, currentBal + 150);
+});
+}
+});
+})
+.catch((error) => alert("Sign up profile structural error: " + error.message));
+};
+window.handleSignIn = function(email, password) {
+signInWithEmailAndPassword(auth, email, password)
+.then(() => alert("Access authorization granted. Welcome back."))
+.catch((error) => alert("Sign in profile structural error: " + error.message));
+};
+window.handleLogout = function() {
+signOut(auth).then(() => {
+alert("Session terminated context safely.");
+location.reload();
+});
+};
+window.updateBankDetails = function() {
+if (!currentUserId) return alert("Error: User session unverified.");
+const bName = document.getElementById('wdBankName').value.trim();
+const bAcc = document.getElementById('wdAccNo').value.trim();
+const bUser = document.getElementById('wdAccName').value.trim();
+if(!bName || !bAcc || !bUser) return alert("Fill in all target bank nodes credentials processing fields.");
+set(ref(database, users/${currentUserId}/bankProfile), {
+bankName: bName,
+accountNumber: bAcc,
+accountName: bUser
+}).then(() => {
+alert("Bank verification profile successfully locked to database layer node.");
+syncUserDataContext(currentUserId);
+}).catch((err) => alert("Sync failure context payload error: " + err.message));
+};
+window.handlePasswordUpdate = function() {
+if (!currentUserId || !auth.currentUser) return alert("Unauthenticated profile initialization status.");
+const currentPass = document.getElementById('currentPassword').value;
+const newPass = document.getElementById('newPassword').value;
+const confirmPass = document.getElementById('confirmNewPassword').value;
+if(!currentPass || !newPass || !confirmPass) return alert("Populate all critical security password field boxes.");
+if(newPass !== confirmPass) return alert("New passwords variations parameters mismatch.");
+const credential = EmailAuthProvider.credential(auth.currentUser.email, currentPass);
+reauthenticateWithCredential(auth.currentUser, credential).then(() => {
+updatePassword(auth.currentUser, newPass).then(() => {
+alert("Security credentials updated successfully.");
+document.getElementById('currentPassword').value = "";
+document.getElementById('newPassword').value = "";
+document.getElementById('confirmNewPassword').value = "";
+}).catch(err => alert("Password application layer modification failure: " + err.message));
+}).catch(err => alert("Current configuration credentials verification failed: " + err.message));
+};
+window.handleForgotPasswordReset = function() {
+if(!auth.currentUser && !userDataCache) return alert("Provide an operational login context window tracking parameters profile first.");
+const userEmail = auth.currentUser ? auth.currentUser.email : userDataCache.email;
+sendPasswordResetEmail(auth, userEmail).then(() => {
+alert(Security reset parameter link transmitted successfully to: ${userEmail});
+}).catch(err => alert("Error dispatching reset: " + err.message));
+};
+window.simulateTaskCompletion = function() {
+if(!currentUserId || !userDataCache) return alert("Login to submit automated action tracking events.");
+const dailyRewardPayout = 200;
+const newBalance = Number(userDataCache.taskBalance || 0) + dailyRewardPayout;
+update(ref(database, users/${currentUserId}), {
+taskBalance: newBalance
+}).then(() => {
+alert(Task completion evaluation node verified! ₦${dailyRewardPayout} added to your active core balance.);
+syncUserDataContext(currentUserId);
+});
+};
+window.processWithdrawalRequest = function() {
+if (!currentUserId || !userDataCache) return alert("Invalid authentication sequence mapping context.");
+if(!userDataCache.bankProfile || !userDataCache.bankProfile.accountNumber) {
+return alert("Please update your structural bank details on your profile page before deploying settlement orders.");
+}
+const selectionType = document.getElementById('wd-balance-type').value;
+const requestedAmountInput = document.getElementById('wd-amount').value;
+const amount = parseFloat(requestedAmountInput);
+if (isNaN(amount) || amount <= 0) return alert("Enter a valid processing payout value quantity.");
+const now = new Date();
+const currentDay = now.getDay();
+const currentHour = now.getHours();
+if (selectionType === 'task') {
+const isCorrectDay = (currentDay === 2 || currentDay === 5);
+const isCorrectHour = (currentHour === 17);
+if (!isCorrectDay || !isCorrectHour) {
+return alert("Gateway offline! Task balances can only be cashed out on Tuesdays and Fridays between 5:00 PM and 6:00 PM.");
+}
+if (amount < 2000) return alert("Transaction Aborted: Minimum requirement constraint for task settlement processing is ₦2,000.");
+if (amount > (userDataCache.taskBalance || 0)) return alert("Deficit Balance: Quantity exceeds available asset ledger values.");
+const updatedBalance = Number(userDataCache.taskBalance) - amount;
+update(ref(database, users/${currentUserId}), { taskBalance: updatedBalance }).then(() => {
+logWithdrawalToDatabaseNode(selectionType, amount);
+});
+} else if (selectionType === 'referral') {
+const isCorrectDay = (currentDay === 0);
+const isCorrectHour = (currentHour === 17);
+if (!isCorrectDay || !isCorrectHour) {
+return alert("Gateway offline! Referral rewards can only be cashed out on Sundays between 5:00 PM and 6:00 PM.");
+}
+if (amount < 800) return alert("Transaction Aborted: Minimum requirement constraint for referral settlement processing is ₦800.");
+if (amount > (userDataCache.affiliateBalance || 0)) return alert("Deficit Balance: Quantity exceeds available asset ledger values.");
+const updatedBalance = Number(userDataCache.affiliateBalance) - amount;
+update(ref(database, users/${currentUserId}), { affiliateBalance: updatedBalance }).then(() => {
+logWithdrawalToDatabaseNode(selectionType, amount);
+});
+}
+};
+function logWithdrawalToDatabaseNode(type, amount) {
+const withdrawalQueueRef = ref(database, 'withdrawal_requests');
+const newRequestRef = push(withdrawalQueueRef);
+set(newRequestRef, {
+requestId: newRequestRef.key,
+userId: currentUserId,
+username: userDataCache.username,
+email: userDataCache.email,
+withdrawalType: type,
+payoutAmount: amount,
+bankInformation: userDataCache.bankProfile,
+status: "PENDING",
+timestamp: new Date().toISOString()
+}).then(() => {
+alert("Settlement ledger processing initiated! Your payout slip configuration has been logged for manual admin processing check.");
+document.getElementById('wd-amount').value = "";
+syncUserDataContext(currentUserId);
+}).catch(err => alert("Data tracking error safely handled. Record mutation failed: " + err.message));
+}
+</script>
+<script>
+function toggleSidebar() {
+const sidebar = document.getElementById('sidebar');
+const overlay = document.getElementById('sidebarOverlay');
+sidebar.classList.toggle('-translate-x-full');
+overlay.classList.toggle('hidden');
+}
+function switchTab(tabId) {
+const structuralViews = ['dashboard', 'tasks', 'place-ads', 'referrals', 'withdraw', 'profile', 'about', 'support'];
+structuralViews.forEach(view => {
+const element = document.getElementById(view-${view});
+if (element) element.classList.add('hidden');
+});
+const targetedView = document.getElementById(view-${tabId});
+if(targetedView) targetedView.classList.remove('hidden');
+const bottomTabButtons = ['dashboard', 'tasks', 'withdraw', 'profile'];
+bottomTabButtons.forEach(btn => {
+const btnElement = document.getElementById(btn-tab-${btn});
+if(btnElement) {
+if(btn === tabId) {
+btnElement.classList.add('text-amber-400');
+btnElement.classList.remove('text-slate-400');
+} else {
+btnElement.classList.remove('text-amber-400');
+btnElement.classList.add('text-slate-400');
+}
+}
+});
+const sidebar = document.getElementById('sidebar');
+if(!sidebar.classList.contains('-translate-x-full')) {
+toggleSidebar();
+}
+window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function copyReferralLink() {
+const referralInput = document.getElementById('referralLinkInput');
+referralInput.select();
+referralInput.setSelectionRange(0, 99999);
+navigator.clipboard.writeText(referralInput.value).then(() => {
+alert("Referral URL node copied directly to clipboard!");
+}).catch(() => {
+alert("Unable to write clipboard parameters natively.");
+});
+}
+</script>
 </body>
-  </html>
-  
+</html>
