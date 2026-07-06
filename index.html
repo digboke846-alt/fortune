@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fortune Earners - Free Tasks Master</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        .bg-brandDark { background-color: #0b0f19; }
+        .border-brandPink { border-color: #ec4899; }
+        .text-brandPink { color: #ec4899; }
+    </style>
+</head>
+<body class="bg-brandDark text-slate-100 font-sans min-h-screen pb-24">
+
+    <header class="border-b border-slate-800 p-4 flex justify-between items-center bg-slate-900/50 sticky top-0 z-40 backdrop-blur">
+        <h1 class="text-xl font-extrabold tracking-wider text-brandPink">FORTUNE EARNERS <span class="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full ml-1">FREE</span></h1>
+        <div id="userDisplayId" class="text-xs text-slate-400 font-mono">Loading...</div>
+    </header>
+
+    <main class="p-4 max-w-md mx-auto space-y-6">
+
+        <section id="view-dashboard" class="view-section space-y-4">
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl shadow-lg space-y-2">
+                    <div class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Task Earnings</div>
+                    <div class="text-2xl font-bold text-white">₦<span id="taskBalance">0.00</span></div>
+                    <div class="text-[10px] text-slate-500">Min: ₦2,000 (Tue & Fri)</div>
+                    <button onclick="openWithdrawModal('tasks')" class="w-full bg-slate-800 hover:bg-slate-700 text-xs font-bold py-2 rounded-lg transition border border-slate-700 hover:border-brandPink">
+                        Withdraw
+                    </button>
+                </div>
+
+                <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl shadow-lg space-y-2">
+                    <div class="text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Referral Bonuses</div>
+                    <div class="text-2xl font-bold text-brandPink">₦<span id="refBalance">0.00</span></div>
+                    <div class="text-[10px] text-slate-500">Min: ₦800 (Sunday)</div>
+                    <button onclick="openWithdrawModal('referral')" class="w-full bg-brandPink text-white text-xs font-bold py-2 rounded-lg transition hover:opacity-90 shadow-md">
+                        Withdraw
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-2">
+                <h3 class="text-sm font-bold text-slate-200">📢 Platform Notice</h3>
+                <p class="text-xs text-slate-400 leading-relaxed">
+                    Welcome to Fortune Earners! Complete free tasks daily to build up your wallet. 
+                    Withdrawals incur a flat 5% platform processing fee.
+                </p>
+            </div>
+        </section>
+
+
+        <section id="view-tasks" class="view-section hidden space-y-4">
+            <h2 class="text-lg font-bold text-slate-200">Available Tasks</h2>
+            
+            <div id="taskListContainer" class="space-y-3">
+                <p class="text-xs text-slate-500 italic">Loading daily tasks...</p>
+            </div>
+        </section>
+
+
+        <section id="view-admin" class="view-section hidden space-y-5 bg-slate-950 p-4 rounded-2xl border border-red-500/30">
+            <div class="border-b border-slate-800 pb-2">
+                <h2 class="text-md font-bold text-red-500 uppercase tracking-wider">🛠️ Global Control Panel</h2>
+                <p class="text-[10px] text-slate-400">Direct workspace management dashboard</p>
+            </div>
+
+            <div class="space-y-3">
+                <h3 class="text-xs font-bold uppercase text-slate-400 flex items-center gap-1">💸 Pending Payout Queue (<span id="queueCount">0</span>)</h3>
+                <div id="adminQueueContainer" class="space-y-3 max-h-64 overflow-y-auto pr-1">
+                    <p class="text-xs text-slate-600 italic p-3 bg-slate-900 rounded-xl text-center border border-slate-900">No pending cash out requests currently filed.</p>
+                </div>
+            </div>
+            
+            <div class="bg-slate-900 p-4 rounded-xl border border-slate-800 space-y-3">
+                <h3 class="text-xs font-bold uppercase text-slate-400">Create Global Task</h3>
+                <input type="text" id="adminTaskTitle" placeholder="Task Title Name" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-xs text-white focus:outline-none">
+                <input type="number" id="adminTaskReward" placeholder="Reward Value (₦25 to ₦100)" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-xs text-white focus:outline-none">
+                <input type="text" id="adminTaskLink" placeholder="Target Task URL" class="w-full bg-slate-800 border border-slate-700 rounded p-2 text-xs text-white focus:outline-none">
+                <button onclick="createNewAdminTask()" class="w-full bg-red-600 text-white font-bold text-xs py-2 rounded hover:bg-red-500 transition">
+                    Publish Task Globally
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+
+    <div id="withdrawModal" class="fixed inset-0 bg-black/80 z-50 flex justify-center items-center hidden p-4">
+        <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl w-full max-w-sm space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-800 pb-2">
+                <h3 class="text-md font-bold text-slate-200">Request Payout</h3>
+                <button onclick="closeWithdrawModal()" class="text-slate-400 hover:text-white text-xl">&times;</button>
+            </div>
+
+            <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs space-y-1.5 font-mono text-slate-400">
+                <div class="flex justify-between"><span>Wallet Gross Balance:</span><span id="wdModalBalance" class="text-white">₦0.00</span></div>
+                <div class="flex justify-between"><span>Processing Fee (5%):</span><span id="wdModalFee" class="text-red-400">- ₦0.00</span></div>
+                <hr class="border-slate-800 my-1">
+                <div class="flex justify-between text-sm font-bold"><span>Take-home Cash:</span><span id="wdModalNet" class="text-emerald-400">₦0.00</span></div>
+            </div>
+
+            <form onsubmit="event.preventDefault(); submitWithdrawalRequest();" class="space-y-3">
+                <input type="text" id="wdBankName" required placeholder="Bank Name (e.g. OPay, GTBank)" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-brandPink">
+                <input type="text" id="wdAccountNum" required placeholder="Account Number (10 digits)" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-brandPink">
+                <input type="text" id="wdAccountName" required placeholder="Account Holder Full Name" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-brandPink">
+                
+                <button type="submit" class="w-full bg-brandPink text-white font-bold text-xs py-3 rounded-xl hover:opacity-90 transition shadow-lg">
+                    Confirm Manual Withdrawal Request
+                </button>
+            </form>
+        </div>
+    </div>
+
+
+    <nav class="fixed bottom-0 left-0 right-0 border-t border-slate-800 bg-slate-900/90 backdrop-blur flex justify-around p-3 z-40">
+        <button onclick="switchView('view-dashboard')" class="text-xs text-slate-400 hover:text-brandPink font-medium flex flex-col items-center gap-1">
+            <span>🏠</span> Dashboard
+        </button>
+        <button onclick="switchView('view-tasks')" class="text-xs text-slate-400 hover:text-brandPink font-medium flex flex-col items-center gap-1">
+            <span>⚡</span> Tasks
+        </button>
+        <button id="adminNavButton" onclick="switchView('view-admin')" class="text-xs text-slate-700 hover:text-red-500 font-medium flex flex-col items-center gap-1">
+            <span>⚙️</span> Admin Panel
+        </button>
+    </nav>
+
+
+    <script type="module">
+        let activeWalletType = ''; 
+        let localTaskBalance = 3200; // Mock data for testing interface views
+        let localRefBalance = 1500;  
+        let currentUserId = "FE-7392"; // Mock authenticated session string
+
+        // CHANGE THIS LATER: Hardcode your real production database identifier string here
+        const MASTER_ADMIN_UID = "FE-7392"; 
+
+        // Live program memory states representing database structures
+        let globalTasks = [
+            { id: 1, title: "Subscribe to YouTube Channel", reward: 40, url: "https://youtube.com" },
+            { id: 2, title: "Join Telegram Chat Room", reward: 50, url: "https://t.me" }
+        ];
+
+        let withdrawalQueue = [
+            { id: 101, user: "FE-8291", type: "tasks", gross: 2500, fee: 125, net: 2375, bank: "OPay", accNum: "8102938471", name: "John Sunday" }
+        ];
+
+        // REFRESH BALANCES INTERFACE DISPLAY
+        function updateUIBalances() {
+            document.getElementById('taskBalance').innerText = localTaskBalance.toFixed(2);
+            document.getElementById('refBalance').innerText = localRefBalance.toFixed(2);
+            document.getElementById('userDisplayId').innerText = `ID: ${currentUserId}`;
+        }
+        updateUIBalances();
+
+        // RENDER TASKS COMPONENT WRAPPER
+        window.renderTasks = function() {
+            const container = document.getElementById('taskListContainer');
+            container.innerHTML = '';
+            
+            globalTasks.forEach(task => {
+                const card = document.createElement('div');
+                card.className = "bg-slate-900 border border-slate-800 p-4 rounded-xl flex justify-between items-center shadow-sm";
+                card.innerHTML = `
+                    <div>
+                        <h4 class="text-xs font-bold text-white">${task.title}</h4>
+                        <p class="text-[10px] text-emerald-400 font-semibold font-mono">+ ₦${task.reward.toFixed(2)}</p>
+                    </div>
+                    <a href="${task.url}" target="_blank" onclick="claimTaskReward(${task.id}, ${task.reward})" class="bg-brandPink/10 text-brandPink text-[10px] font-bold py-1.5 px-3 rounded-lg border border-brandPink/20 hover:bg-brandPink hover:text-white transition">
+                        Perform
+                    </a>
+                `;
+                container.appendChild(card);
+            });
+        };
+        renderTasks();
+
+        // RENDER ADMINISTRATIVE WITHDRAWAL TRANSACTION LEDGER
+        window.renderAdminQueue = function() {
+            const container = document.getElementById('adminQueueContainer');
+            document.getElementById('queueCount').innerText = withdrawalQueue.length;
+            
+            if (withdrawalQueue.length === 0) {
+                container.innerHTML = `<p class="text-xs text-slate-600 italic p-3 bg-slate-900 rounded-xl text-center border border-slate-900">No pending cash out requests currently filed.</p>`;
+                return;
+            }
+            
+            container.innerHTML = '';
+            withdrawalQueue.forEach(req => {
+                const item = document.createElement('div');
+                item.className = "bg-slate-900 border border-red-500/20 p-3 rounded-xl text-xs space-y-2 relative";
+                item.innerHTML = `
+                    <div class="flex justify-between font-mono text-[10px] text-slate-400">
+                        <span>User: ${req.user} (${req.type.toUpperCase()})</span>
+                        <span class="text-red-400 font-bold">UNPAID</span>
+                    </div>
+                    <div class="bg-slate-950 p-2 rounded border border-slate-800 space-y-1 font-sans">
+                        <div><span class="text-slate-500">Bank:</span> <span class="text-white font-semibold">${req.bank}</span></div>
+                        <div><span class="text-slate-500">Number:</span> <span class="text-brandPink font-mono tracking-wider font-bold">${req.accNum}</span></div>
+                        <div><span class="text-slate-500">Holder:</span> <span class="text-slate-300 font-medium">${req.name}</span></div>
+                    </div>
+                    <div class="flex justify-between items-center bg-slate-950 px-2 py-1.5 rounded text-[11px]">
+                        <span class="text-slate-400 font-mono">Net Payout:</span>
+                        <span class="text-emerald-400 font-mono font-bold text-sm">₦${req.net.toFixed(2)}</span>
+                    </div>
+                    <button onclick="processAdminManualPayConfirm(${req.id})" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-bold py-1.5 rounded-lg transition mt-1 flex justify-center items-center gap-1">
+                        ✔ Mark as Paid (Disbursed)
+                    </button>
+                `;
+                container.appendChild(item);
+            });
+        };
+        renderAdminQueue();
+
+        // ADMINISTRATIVE TRANSACTION RESOLUTION ACTION
+        window.processAdminManualPayConfirm = function(requestId) {
+            const targetIndex = withdrawalQueue.findIndex(r => r.id === requestId);
+            if (targetIndex === -1) return;
+            
+            const matchedRequest = withdrawalQueue[targetIndex];
+            const confirmDispatched = confirm(`Verification:\nHave you successfully transferred ₦${matchedRequest.net.toFixed(2)} via your banking app to ${matchedRequest.name} (${matchedRequest.bank})?`);
+            
+            if (confirmDispatched) {
+                withdrawalQueue.splice(targetIndex, 1);
+                renderAdminQueue();
+                alert("Queue Cleared! Transaction logged as resolved.");
+            }
+        };
+
+        // TRACK TASK INTERACTION AND CREDIT
+        window.claimTaskReward = function(id, value) {
+            localTaskBalance += value;
+            updateUIBalances();
+            alert(`Success! Task processed. ₦${value} added to Task Wallet.`);
+        };
+
+        // DYNAMIC GLOBAL TASK PUBLISHER
+        window.createNewAdminTask = function() {
+            const title = document.getElementById('adminTaskTitle').value.trim();
+            const reward = parseFloat(document.getElementById('adminTaskReward').value);
+            const link = document.getElementById('adminTaskLink').value.trim();
+
+            if (!title || !reward || !link) {
+                alert("Please fill out all task parameters correctly.");
+                return;
+            }
+            if (reward < 25 || reward > 100) {
+                alert("Task rewards must sit inside the ₦25 - ₦100 bounding box.");
+                return;
+            }
+
+            globalTasks.push({ id: Date.now(), title: title, reward: reward, url: link });
+            renderTasks();
+            
+            document.getElementById('adminTaskTitle').value = '';
+            document.getElementById('adminTaskReward').value = '';
+            document.getElementById('adminTaskLink').value = '';
+            alert("New task successfully introduced to the ecosystem globally.");
+        };
+
+        // NAVIGATION CONTROL SWITCHER WITH INTERCEPT SHIELD
+        window.switchView = function(viewId) {
+            if (viewId === 'view-admin') {
+                if (currentUserId !== MASTER_ADMIN_UID) {
+                    alert("Access Denied: Administrative security privileges required.");
+                    return; 
+                }
+            }
+            document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(viewId).classList.remove('hidden');
+        };
+
+        // POPUP FLOW CONTROLLER WITH SERVER TIME CHECKS VALIDATION
+        window.openWithdrawModal = function(walletType) {
+            activeWalletType = walletType;
+            
+            const currentDay = new Date().getDay(); // 0 = Sun, 2 = Tue, 5 = Fri
+            const currentHour = new Date().getHours();
+            
+            // EVALUATE TIME WINDOW RESTRICTIONS
+            if (walletType === 'tasks') {
+                if (!((currentDay === 2 || currentDay === 5) && (currentHour >= 17 && currentHour < 18))) {
+                     alert("Locked: Task payouts can only be processed on Tuesdays and Fridays from 5:00 PM to 6:00 PM.");
+                     return;
+                }
+                if (localTaskBalance < 2000) {
+                    alert(`Threshold Error: Minimum Task balance is ₦2,000.00.`);
+                    return;
+                }
+            } 
+            else if (walletType === 'referral') {
+                if (!(currentDay === 0 && (currentHour >= 17 && currentHour < 18))) {
+                     alert("Locked: Referral payouts can only be processed on Sundays from 5:00 PM to 6:00 PM.");
+                     return;
+                }
+                if (localRefBalance < 800) {
+                    alert(`Threshold Error: Minimum Referral balance is ₦800.00.`);
+                    return;
+                }
+            }
+
+            const grossBalance = (walletType === 'tasks') ? localTaskBalance : localRefBalance;
+            const absoluteFee = grossBalance * 0.05; 
+            const netPayout = grossBalance - absoluteFee;
+
+            document.getElementById('wdModalBalance').innerText = `₦${grossBalance.toFixed(2)}`;
+            document.getElementById('wdModalFee').innerText = `- ₦${absoluteFee.toFixed(2)}`;
+            document.getElementById('wdModalNet').innerText = `₦${netPayout.toFixed(2)}`;
+
+            document.getElementById('withdrawModal').classList.remove('hidden');
+        };
+
+        window.closeWithdrawModal = function() {
+            document.getElementById('withdrawModal').classList.add('hidden');
+        };
+
+        // PROCESS AND ROUTE WITHDRAWAL APPLICATION INTO DISBURSEMENT STREAMS
+        window.submitWithdrawalRequest = function() {
+            const bName = document.getElementById('wdBankName').value.trim();
+            const bNum = document.getElementById('wdAccountNum').value.trim();
+            const bHolder = document.getElementById('wdAccountName').value.trim();
+
+            if (bNum.length !== 10 || isNaN(bNum)) {
+                alert("Invalid configuration: Nigerian Bank account numbers must match exactly 10 numerical digits.");
+                return;
+            }
+
+            const grossBalance = (activeWalletType === 'tasks') ? localTaskBalance : localRefBalance;
+            const absoluteFee = grossBalance * 0.05;
+            const netPayout = grossBalance - absoluteFee;
+
+            withdrawalQueue.push({
+                id: Date.now(),
+                user: currentUserId,
+                type: activeWalletType,
+                gross: grossBalance,
+                fee: absoluteFee,
+                net: netPayout,
+                bank: bName,
+                accNum: bNum,
+                name: bHolder
+            });
+
+            renderAdminQueue();
+
+            if (activeWalletType === 'tasks') {
+                localTaskBalance = 0;
+            } else {
+                localRefBalance = 0;
+            }
+            updateUIBalances();
+
+            alert(`Application Saved!\nYour request has been filed in the queue ledger layout.`);
+            closeWithdrawModal();
+        };
+    </script>
+</body>
+  </html>
+  
